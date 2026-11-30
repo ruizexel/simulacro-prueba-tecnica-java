@@ -1,5 +1,9 @@
 package com.prueba.model;
 
+import java.util.HashSet;
+import java.util.Set;
+
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -8,6 +12,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
@@ -43,4 +48,8 @@ public class Empleado {
   @Enumerated (EnumType.STRING)
   @NotNull (message = "El estado no puede ser nullable")
   private Estado estado;
+
+
+  @OneToMany (mappedBy = "empleado", cascade = CascadeType.ALL, orphanRemoval = true)
+  private Set<MedicoEspecialidad> especialidades = new HashSet<>();
 }

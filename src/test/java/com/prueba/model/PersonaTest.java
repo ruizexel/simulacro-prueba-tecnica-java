@@ -1,7 +1,6 @@
 package com.prueba.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -17,6 +16,7 @@ import jakarta.persistence.Table;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.lang.reflect.Field;
@@ -120,12 +120,22 @@ class PersonaTest {
 	}
 
 	@Test
-	void emailTieneColumnaUnicaYNoNula() throws Exception {
+	void emailEsUnicoYValidado() throws Exception {
 		Field email = Persona.class.getDeclaredField("email");
+		assertNotNull(email.getAnnotation(NotBlank.class), "email debe tener @NotBlank");
+		assertNotNull(email.getAnnotation(Email.class), "email debe tener @Email");
+		assertTrue(emailEstaDeclaradoUnico(email),
+				"email debe ser único, ya sea por @Table.uniqueConstraints o por @Column(unique = true)");
+	}
+
+	private static boolean emailEstaDeclaradoUnico(Field email) {
+		Table tabla = Persona.class.getAnnotation(Table.class);
+		boolean unicoEnTabla = tabla != null && Arrays.stream(tabla.uniqueConstraints())
+				.flatMap(restriccion -> Arrays.stream(restriccion.columnNames()))
+				.anyMatch("email"::equals);
 		Column columna = email.getAnnotation(Column.class);
-		assertNotNull(columna, "El campo email debe tener @Column");
-		assertTrue(columna.unique(), "La columna email debe ser única");
-		assertFalse(columna.nullable(), "La columna email no debe admitir nulos");
+		boolean unicoEnColumna = columna != null && columna.unique();
+		return unicoEnTabla || unicoEnColumna;
 	}
 
 	@Test
